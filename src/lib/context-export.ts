@@ -24,6 +24,9 @@ export function contextToMarkdown(ctx: StructuredContext): string {
     "## Goal",
     ctx.goal,
     "",
+    "## Tech Stack & Tools",
+    formatList(ctx.techStack),
+    "",
     "## Requirements",
     formatList(ctx.requirements),
     "",
@@ -41,6 +44,11 @@ export function contextToMarkdown(ctx: StructuredContext): string {
     "",
     "## Next Steps",
     formatList(ctx.nextSteps),
+    "",
+    "## Ready-to-Paste Continuation Prompt",
+    "```text",
+    ctx.continuationPrompt,
+    "```",
     "",
   ];
 

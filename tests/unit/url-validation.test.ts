@@ -2,12 +2,19 @@ import { describe, expect, it } from "bun:test";
 import { validatePublicShareUrl } from "@/lib/validation/url";
 
 describe("validatePublicShareUrl", () => {
-  it("accepts valid ChatGPT share URLs", () => {
+  it("accepts valid ChatGPT share URLs including /share/e/ and bare host pastes", () => {
     const res = validatePublicShareUrl("https://chatgpt.com/share/6aaf6956-af60-83ee-1234/");
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.platform).toBe("chatgpt");
       expect(res.url).toBe("https://chatgpt.com/share/6aaf6956-af60-83ee-1234");
+    }
+
+    const embedStyle = validatePublicShareUrl("chatgpt.com/share/e/6aaf6956-af60-83ee-1234");
+    expect(embedStyle.ok).toBe(true);
+    if (embedStyle.ok) {
+      expect(embedStyle.platform).toBe("chatgpt");
+      expect(embedStyle.url).toBe("https://chatgpt.com/share/e/6aaf6956-af60-83ee-1234");
     }
   });
 

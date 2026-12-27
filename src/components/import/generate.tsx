@@ -86,13 +86,19 @@ export function GenerateSection({
             </span>
           </div>
 
-          <div className="max-h-52 space-y-2 overflow-y-auto rounded-xl border border-[#0b46c4]/20 bg-[#f8f9fc] p-3 text-xs text-[#0b1120]">
+          <div className="max-h-64 space-y-2 overflow-y-auto rounded-xl border border-[#0b46c4]/20 bg-[#f8f9fc] p-3 text-xs text-[#0b1120]">
             <div>
               <span className="font-bold">Project:</span> {context.project}
             </div>
             <div>
               <span className="font-bold">Goal:</span> {context.goal}
             </div>
+            {context.techStack.length > 0 && (
+              <div>
+                <span className="font-bold">Tech Stack:</span>{" "}
+                {context.techStack.join(", ")}
+              </div>
+            )}
             <div>
               <span className="font-bold">Current State:</span> {context.currentState}
             </div>
@@ -108,6 +114,20 @@ export function GenerateSection({
                 {context.constraints.join(" · ")}
               </div>
             )}
+            {context.nextSteps.length > 0 && (
+              <div>
+                <span className="font-bold">Next Steps:</span>{" "}
+                {context.nextSteps.join(" · ")}
+              </div>
+            )}
+            <div className="rounded-lg border border-[#0b46c4]/15 bg-white p-2 font-mono text-[11px] text-[#374151]">
+              <span className="block font-sans text-[10px] font-bold uppercase tracking-wider text-[#0b46c4]">
+                Continuation Prompt
+              </span>
+              <span className="mt-1 block whitespace-pre-wrap">
+                {context.continuationPrompt}
+              </span>
+            </div>
           </div>
         </div>
       )}

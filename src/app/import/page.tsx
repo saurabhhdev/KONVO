@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { z } from "zod";
 import { Header } from "@/components/header/Header";
 import { UrlForm } from "@/components/import/url-form";
 import { GenerateSection } from "@/components/import/generate";
 import { ExportSection } from "@/components/import/export";
 import { ConversationPreview } from "@/components/import/preview";
 import { SAMPLE_CONVERSATION } from "@/components/import/sample-data";
+import { NormalizedMessageSchema, type StructuredContext } from "@/lib/context-schema";
 import type { NormalizedMessage } from "@/lib/adapters/types";
-import type { StructuredContext } from "@/lib/context-schema";
+
+const BookmarkletPayloadSchema = z.object({
+  platform: z.enum(["chatgpt", "claude", "manual"]).optional(),
+  title: z.string().trim().max(200).optional(),
+  messages: z.array(NormalizedMessageSchema).min(1).max(120),
+});
 
 export default function ImportPage() {
   const [importedMessages, setImportedMessages] = useState<NormalizedMessage[] | null>(null);
@@ -16,7 +23,6 @@ export default function ImportPage() {
   const [importedPlatform, setImportedPlatform] = useState<string | undefined>(undefined);
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
-  const [showManualFallback, setShowManualFallback] = useState(false);
 
   const [consentGiven, setConsentGiven] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -24,6 +30,27 @@ export default function ImportPage() {
   const [context, setContext] = useState<StructuredContext | null>(null);
 
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith("#konvo=")) return;
+    try {
+      const encoded = decodeURIComponent(hash.slice("#konvo=".length));
+      const jsonStr = decodeURIComponent(escape(atob(encoded)));
+      const parsed = BookmarkletPayloadSchema.safeParse(JSON.parse(jsonStr));
+      if (parsed.success) {
+        setImportedMessages(parsed.data.messages);
+        setImportedPlatform(parsed.data.platform || "manual");
+        setImportedTitle(parsed.data.title);
+        setImportError(null);
+        setContext(null);
+        setConsentGiven(false);
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } catch {
+      // Ignore malformed hash payloads
+    }
+  }, []);
 
   const displayedMessages = importedMessages ?? SAMPLE_CONVERSATION;
   const isSample = importedMessages === null;
@@ -49,9 +76,6 @@ export default function ImportPage() {
 
       if (!res.ok || !data.messages) {
         setImportError(data.error || "Could not import conversation.");
-        if (data.code === "BLOCKED" || data.code === "PARSE_FAILED") {
-          setShowManualFallback(true);
-        }
         return;
       }
 
@@ -60,7 +84,6 @@ export default function ImportPage() {
       setImportedTitle(data.title);
       setContext(null);
       setConsentGiven(false);
-      setShowManualFallback(false);
     } catch {
       setImportError("Network error while importing. Please try again or use manual paste.");
     } finally {
@@ -114,7 +137,6 @@ export default function ImportPage() {
     setGenerateError(null);
     setContext(null);
     setConsentGiven(false);
-    setShowManualFallback(false);
   };
 
   return (
@@ -147,8 +169,6 @@ export default function ImportPage() {
                 importedTitle={importedTitle}
                 importedPlatform={importedPlatform}
                 error={importError}
-                showManualFallback={showManualFallback}
-                onToggleManual={() => setShowManualFallback((prev) => !prev)}
                 onImportUrl={(url) => handleImportRequest({ url })}
                 onImportManual={(text) => handleImportRequest({ mode: "manual", text })}
                 onOpenMobilePreview={() => setMobilePreviewOpen(true)}

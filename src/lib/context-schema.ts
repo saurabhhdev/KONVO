@@ -41,12 +41,14 @@ export const DecisionItemSchema = z.object({
 export const StructuredContextPayloadSchema = z.object({
   project: z.string().trim().min(1),
   goal: z.string().trim().min(1),
+  techStack: z.array(z.string().trim().min(1)).default([]),
   requirements: z.array(z.string().trim().min(1)),
   decisions: z.array(DecisionItemSchema),
   constraints: z.array(z.string().trim().min(1)),
   currentState: z.string().trim().min(1),
   openQuestions: z.array(z.string().trim().min(1)),
   nextSteps: z.array(z.string().trim().min(1)),
+  continuationPrompt: z.string().trim().min(1),
 });
 
 export const StructuredContextSchema = StructuredContextPayloadSchema.extend({
