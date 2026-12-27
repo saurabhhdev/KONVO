@@ -19,7 +19,7 @@
   --border-cobalt-inner: #0939a3;
   --border-cobalt-dark: #041b52;
   --forest-green: #1e463a;
-  --font-sans: "Hanken Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -29,6 +29,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--fg-primary);
   font-family: var(--font-sans);
+  font-style: normal;
   line-height: 1.5;
   scroll-behavior: smooth;
 }
@@ -39,8 +40,17 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--fg-primary);
+  outline: 2px solid #0b1120;
   outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes marquee-scroll {
@@ -55,7 +65,7 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 32s linear infinite;
+  animation: marquee-scroll 24s linear infinite;
 }
 
 .animate-marquee:hover {

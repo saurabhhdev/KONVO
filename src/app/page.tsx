@@ -2,6 +2,7 @@ import { Header } from "@/components/header/Header";
 import { Hero } from "@/components/hero/Hero";
 import { WorkflowSection } from "@/components/workflow/WorkflowSection";
 import { FeaturesSection } from "@/components/features/FeaturesSection";
+import { FaqSection } from "@/components/faq/FaqSection";
 import { Footer } from "@/components/footer/Footer";
 
 export default function HomePage() {
@@ -12,6 +13,7 @@ export default function HomePage() {
         <Hero />
         <WorkflowSection />
         <FeaturesSection />
+        <FaqSection />
       </main>
       <Footer />
     </div>
