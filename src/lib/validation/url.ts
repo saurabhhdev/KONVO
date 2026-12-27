@@ -14,9 +14,13 @@ export type UrlValidationResult =
       error: string;
     };
 
-const CHATGPT_HOSTS = new Set(["chatgpt.com", "chat.openai.com"]);
-const CLAUDE_HOSTS = new Set(["claude.ai"]);
-const SHARE_PATH_REGEX = /^\/share\/[a-zA-Z0-9-]+(?:\/)?$/;
+const CHATGPT_HOSTS = new Set([
+  "chatgpt.com",
+  "www.chatgpt.com",
+  "chat.openai.com",
+]);
+const CLAUDE_HOSTS = new Set(["claude.ai", "www.claude.ai"]);
+const SHARE_PATH_REGEX = /^\/share\/(?:e\/)?[a-zA-Z0-9_-]+(?:\/)?$/;
 
 export function isPrivateOrLocalHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
@@ -69,13 +73,18 @@ export function isPrivateOrLocalHostname(hostname: string): boolean {
 }
 
 export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
-  const trimmed = rawUrl.trim();
+  let trimmed = rawUrl.trim();
   if (!trimmed || trimmed.length > APP_CONFIG.maxImportUrlLength) {
     return {
       ok: false,
       code: "INVALID_URL",
       error: "Please enter a valid public share URL.",
     };
+  }
+
+  // Auto-prepend https:// if user pasted a bare domain/path like chatgpt.com/share/...
+  if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
   }
 
   let parsed: URL;
@@ -85,7 +94,7 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     return {
       ok: false,
       code: "INVALID_URL",
-      error: "That does not look like a valid URL. Include https:// at the start.",
+      error: "That does not look like a valid URL.",
     };
   }
 
@@ -113,10 +122,10 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     };
   }
 
-  const host = parsed.hostname.toLowerCase();
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
   const pathname = parsed.pathname;
 
-  if (CHATGPT_HOSTS.has(host)) {
+  if (CHATGPT_HOSTS.has(parsed.hostname.toLowerCase())) {
     if (!SHARE_PATH_REGEX.test(pathname)) {
       return {
         ok: false,
@@ -133,7 +142,7 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     };
   }
 
-  if (CLAUDE_HOSTS.has(host)) {
+  if (CLAUDE_HOSTS.has(parsed.hostname.toLowerCase())) {
     if (!SHARE_PATH_REGEX.test(pathname)) {
       return {
         ok: false,

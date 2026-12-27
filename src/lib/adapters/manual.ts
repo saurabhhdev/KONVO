@@ -1,9 +1,19 @@
 import type { AdapterResult, NormalizedMessage } from "./types";
 
 const SPEAKER_LINE_REGEX =
-  /^(You|User|Human|Me|ChatGPT|Claude|Assistant|AI|Gemini)\s*:\s*(.*)$/i;
+  /^(You said|ChatGPT said|Claude said|Gemini said|You|User|Human|Me|ChatGPT|Claude|Assistant|AI|Gemini)\s*:?\s*(.*)$/i;
 
-const USER_LABELS = new Set(["you", "user", "human", "me"]);
+const USER_LABELS = new Set(["you", "you said", "user", "human", "me"]);
+const ASSISTANT_LABELS = new Set([
+  "chatgpt",
+  "chatgpt said",
+  "claude",
+  "claude said",
+  "assistant",
+  "ai",
+  "gemini",
+  "gemini said",
+]);
 
 export function parseManualConversation(rawText: string): AdapterResult {
   const trimmed = rawText.trim();
@@ -29,10 +39,19 @@ export function parseManualConversation(rawText: string): AdapterResult {
   };
 
   for (const line of lines) {
-    const match = SPEAKER_LINE_REGEX.exec(line.trim());
-    if (match) {
+    const trimmedLine = line.trim();
+    const match = SPEAKER_LINE_REGEX.exec(trimmedLine);
+    const label = match?.[1].toLowerCase();
+    const isExactSpeakerHeader =
+      match &&
+      (trimmedLine.includes(":") ||
+        label === "you said" ||
+        label === "chatgpt said" ||
+        label === "claude said" ||
+        label === "gemini said");
+
+    if (match && label && isExactSpeakerHeader && (USER_LABELS.has(label) || ASSISTANT_LABELS.has(label))) {
       flush();
-      const label = match[1].toLowerCase();
       currentRole = USER_LABELS.has(label) ? "user" : "assistant";
       if (match[2]) {
         buffer.push(match[2]);

@@ -1,0 +1,83 @@
+import type { SupportedPlatform } from "@/lib/validation/url";
+import { isPrivateOrLocalHostname } from "@/lib/validation/url";
+
+export type RenderShareResult =
+  | { ok: true; html: string }
+  | { ok: false; blocked: boolean };
+
+export async function renderSharePageHtml(
+  url: string,
+  platform: SupportedPlatform
+): Promise<RenderShareResult> {
+  let browser: Awaited<ReturnType<typeof import("playwright")["chromium"]["launch"]>> | null =
+    null;
+
+  try {
+    const { chromium } = await import("playwright");
+    browser = await chromium.launch({ headless: true });
+
+    const context = await browser.newContext({
+      userAgent:
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    });
+    const page = await context.newPage();
+
+    // Block media/fonts/images and private network requests
+    await page.route("**/*", async (route) => {
+      const req = route.request();
+      try {
+        const parsed = new URL(req.url());
+        if (isPrivateOrLocalHostname(parsed.hostname)) {
+          await route.abort();
+          return;
+        }
+      } catch {
+        await route.abort();
+        return;
+      }
+
+      const type = req.resourceType();
+      if (type === "image" || type === "media" || type === "font") {
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 15000 });
+
+    const title = (await page.title()).toLowerCase();
+    if (
+      title.includes("just a moment") ||
+      title.includes("attention required")
+    ) {
+      return { ok: false, blocked: true };
+    }
+
+    const selector =
+      platform === "chatgpt"
+        ? "[data-message-author-role], article[data-testid^='conversation-turn'], main [id]"
+        : "[data-testid='user-message'], [data-testid='assistant-message'], .font-user-message, .font-claude-message";
+
+    try {
+      await page.waitForSelector(selector, { timeout: 14000 });
+    } catch {
+      // Check if a bot-check interstitial appeared after initial load
+      const afterTitle = (await page.title()).toLowerCase();
+      if (
+        afterTitle.includes("just a moment") ||
+        afterTitle.includes("attention required")
+      ) {
+        return { ok: false, blocked: true };
+      }
+    }
+
+    return { ok: true, html: await page.content() };
+  } catch {
+    return { ok: false, blocked: false };
+  } finally {
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { fetchPublicPage } from "@/lib/adapters/fetch-public";
 import { parseChatGptHtml } from "@/lib/adapters/chatgpt";
 import { parseClaudeHtml } from "@/lib/adapters/claude";
 import { parseManualConversation } from "@/lib/adapters/manual";
+import { renderSharePageHtml } from "@/lib/adapters/browser-fallback";
 
 const ImportRequestSchema = z.union([
   z.object({
@@ -98,10 +99,28 @@ export async function POST(request: Request) {
     );
   }
 
-  const adapterResult =
+  let adapterResult =
     urlCheck.platform === "chatgpt"
       ? parseChatGptHtml(fetched.html)
       : parseClaudeHtml(fetched.html);
+
+  // If static HTML was a client-side shell, try bounded headless Chromium rendering
+  if (!adapterResult.ok && adapterResult.code === "PARSE_FAILED") {
+    const rendered = await renderSharePageHtml(urlCheck.url, urlCheck.platform);
+    if (rendered.ok) {
+      adapterResult =
+        urlCheck.platform === "chatgpt"
+          ? parseChatGptHtml(rendered.html)
+          : parseClaudeHtml(rendered.html);
+    } else if (rendered.blocked) {
+      adapterResult = {
+        ok: false,
+        code: "BLOCKED",
+        error:
+          "This share page is protected by a Cloudflare browser check. Use Paste & Import Clipboard below.",
+      };
+    }
+  }
 
   if (!adapterResult.ok) {
     const status =
