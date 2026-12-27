@@ -1,6 +1,6 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kontext logo">
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="KONVO logo">
   <rect width="64" height="64" rx="14" fill="#ffffff"/>
-  <path d="M27.5 19C20.5964 19 15 24.5964 15 31.5C15 38.4036 20.5964 44 27.5 44C30.4 44 33.05 43.02 35.15 41.36" stroke="#0b1120" stroke-width="5.2" stroke-linecap="round"/>
-  <path d="M35.5 18V45" stroke="#0b1120" stroke-width="5.2" stroke-linecap="round"/>
-  <path d="M48 19L36.5 31.5L48.5 44" stroke="#0b1120" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 19C16 16.7909 17.7909 15 20 15H44C46.2091 15 48 16.7909 48 19V39C48 41.2091 46.2091 43 44 43H31L22 50V43H20C17.7909 43 16 41.2091 16 39V19Z" fill="#0b46c4"/>
+  <path d="M25.5 22.5V35.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M36.5 22.5L27.5 29L36.5 35.5" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

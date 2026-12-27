@@ -65,13 +65,13 @@ export function ExportSection({ context }: ExportSectionProps) {
     if (!context) return;
     if (format === "md") {
       triggerDownload(
-        "kontext-export.md",
+        "konvo-export.md",
         contextToMarkdown(context),
         "text/markdown;charset=utf-8"
       );
     } else {
       triggerDownload(
-        "kontext-export.json",
+        "konvo-export.json",
         contextToJson(context),
         "application/json;charset=utf-8"
       );

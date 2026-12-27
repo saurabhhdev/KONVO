@@ -10,12 +10,12 @@ export function Header() {
       >
         <Link
           href="/"
-          aria-label="Kontext home"
+          aria-label="KONVO home"
           className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1 transition-colors hover:bg-[#eef2f9] md:h-14 md:w-14"
         >
           <img
             src="/brand/logo.svg"
-            alt="Kontext logo"
+            alt="KONVO logo"
             className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12"
           />
         </Link>
