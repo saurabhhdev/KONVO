@@ -4,7 +4,7 @@
 
 Repository: [github.com/saurabhhdev/KONVO](https://github.com/saurabhhdev/KONVO) · Portfolio: [saurabhhdev.vercel.app](https://saurabhhdev.vercel.app)
 
-![KONVO import workspace and structured context output](public/import-preview.png)
+![KONVO landing page](public/konvo-preview.png)
 
 ---
 
@@ -25,6 +25,8 @@ Repository: [github.com/saurabhhdev/KONVO](https://github.com/saurabhhdev/KONVO)
 3. **Review & consent:** You inspect the parsed conversation preview and check the explicit consent box before anything is sent to an AI model.
 4. **`/api/generate`** extracts a Zod-validated handoff brief (`project`, `goal`, `techStack`, `requirements`, `decisions` with rationale, `constraints`, `currentState`, `openQuestions`, `nextSteps`, and `continuationPrompt`).
 5. **Export anywhere:** Copy or download clean **Markdown** or **JSON** and pick up right where you left off.
+
+![KONVO import workspace and structured context output](public/import-preview.png)
 
 ## Features
 
