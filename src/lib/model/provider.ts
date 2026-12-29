@@ -223,16 +223,21 @@ async function callAnthropic(prompt: string): Promise<string> {
   return text;
 }
 
-async function callGemini(prompt: string): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on the server.");
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+function cleanEnv(value: string | undefined): string {
+  if (!value) return "";
+  return value.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
 
-  const res = await fetch(
+async function callGeminiWithModel(
+  apiKey: string,
+  model: string,
+  prompt: string
+): Promise<Response> {
+  return fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
       method: "POST",
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(25000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -245,10 +250,48 @@ async function callGemini(prompt: string): Promise<string> {
       }),
     }
   );
+}
+
+async function callGemini(prompt: string): Promise<string> {
+  const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on the server.");
+  const configuredModel = cleanEnv(process.env.GEMINI_MODEL) || "gemini-2.5-flash";
+
+  let res = await callGeminiWithModel(apiKey, configuredModel, prompt);
 
   if (!res.ok) {
-    throw new Error(`Gemini provider returned status ${res.status}.`);
+    const errText = await res.text().catch(() => "");
+    let detail = "";
+    try {
+      const parsed = JSON.parse(errText) as { error?: { message?: string } };
+      detail = parsed.error?.message?.trim() || "";
+    } catch {
+      // Ignore non-JSON error body
+    }
+
+    const isModelError =
+      res.status === 404 ||
+      /model|not found|not supported/i.test(detail);
+
+    if (isModelError && configuredModel !== "gemini-2.5-flash") {
+      res = await callGeminiWithModel(apiKey, "gemini-2.5-flash", prompt);
+      if (res.ok) {
+        const data = (await res.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Gemini returned an empty response.");
+        return text;
+      }
+    }
+
+    throw new Error(
+      detail
+        ? `Gemini provider returned status ${res.status}: ${detail}`
+        : `Gemini provider returned status ${res.status}.`
+    );
   }
+
   const data = (await res.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
