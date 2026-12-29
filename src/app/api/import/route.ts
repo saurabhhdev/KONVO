@@ -5,8 +5,29 @@ import { checkRateLimit } from "@/lib/validation/rate-limit";
 import { fetchPublicPage } from "@/lib/adapters/fetch-public";
 import { parseChatGptHtml } from "@/lib/adapters/chatgpt";
 import { parseClaudeHtml } from "@/lib/adapters/claude";
+import { parseGeminiHtml } from "@/lib/adapters/gemini";
+import { parseGrokHtml } from "@/lib/adapters/grok";
 import { parseManualConversation } from "@/lib/adapters/manual";
 import { renderSharePageHtml } from "@/lib/adapters/browser-fallback";
+import type { SupportedPlatform } from "@/lib/validation/url";
+import type { AdapterResult } from "@/lib/adapters/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+function parseByPlatform(platform: SupportedPlatform, html: string): AdapterResult {
+  switch (platform) {
+    case "chatgpt":
+      return parseChatGptHtml(html);
+    case "claude":
+      return parseClaudeHtml(html);
+    case "gemini":
+      return parseGeminiHtml(html);
+    case "grok":
+      return parseGrokHtml(html);
+  }
+}
 
 const ImportRequestSchema = z.union([
   z.object({
@@ -99,19 +120,13 @@ export async function POST(request: Request) {
     );
   }
 
-  let adapterResult =
-    urlCheck.platform === "chatgpt"
-      ? parseChatGptHtml(fetched.html)
-      : parseClaudeHtml(fetched.html);
+  let adapterResult = parseByPlatform(urlCheck.platform, fetched.html);
 
   // If static HTML was a client-side shell, try bounded headless Chromium rendering
   if (!adapterResult.ok && adapterResult.code === "PARSE_FAILED") {
     const rendered = await renderSharePageHtml(urlCheck.url, urlCheck.platform);
     if (rendered.ok) {
-      adapterResult =
-        urlCheck.platform === "chatgpt"
-          ? parseChatGptHtml(rendered.html)
-          : parseClaudeHtml(rendered.html);
+      adapterResult = parseByPlatform(urlCheck.platform, rendered.html);
     } else if (rendered.blocked) {
       adapterResult = {
         ok: false,

@@ -16,7 +16,7 @@ export const GenerateRequestSchema = z
         APP_CONFIG.maxMessagesForGeneration,
         `Conversations are capped at ${APP_CONFIG.maxMessagesForGeneration} messages.`
       ),
-    platform: z.enum(["chatgpt", "claude", "manual"]).optional(),
+    platform: z.enum(["chatgpt", "claude", "gemini", "grok", "manual"]).optional(),
     title: z.string().trim().max(200).optional(),
     consent: z.literal(true, {
       errorMap: () => ({

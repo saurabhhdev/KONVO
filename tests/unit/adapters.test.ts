@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { parseChatGptHtml } from "@/lib/adapters/chatgpt";
 import { parseClaudeHtml } from "@/lib/adapters/claude";
+import { parseGeminiHtml } from "@/lib/adapters/gemini";
+import { parseGrokHtml } from "@/lib/adapters/grok";
 import { parseManualConversation } from "@/lib/adapters/manual";
 
 describe("parseChatGptHtml", () => {
@@ -224,5 +226,68 @@ describe("parseManualConversation", () => {
   it("rejects empty input", () => {
     const res = parseManualConversation("   \n  ");
     expect(res.ok).toBe(false);
+  });
+});
+
+describe("parseGeminiHtml", () => {
+  it("extracts messages from Gemini DOM user-query and model-response elements", () => {
+    const html = `
+      <html>
+        <head><title>Gemini - Architecture Review</title></head>
+        <body>
+          <main>
+            <user-query>
+              <div class="query-text">How should we structure our API routes?</div>
+            </user-query>
+            <model-response>
+              <div class="markdown">Validate inputs with Zod at the boundary and keep handlers thin.</div>
+            </model-response>
+          </main>
+        </body>
+      </html>
+    `;
+    const res = parseGeminiHtml(html);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.platform).toBe("gemini");
+      expect(res.title).toBe("Architecture Review");
+      expect(res.messages).toEqual([
+        { role: "user", content: "How should we structure our API routes?" },
+        {
+          role: "assistant",
+          content: "Validate inputs with Zod at the boundary and keep handlers thin.",
+        },
+      ]);
+    }
+  });
+});
+
+describe("parseGrokHtml", () => {
+  it("extracts messages from Grok DOM message-author-role elements", () => {
+    const html = `
+      <html>
+        <head><title>SQL Indexing Tips - Grok</title></head>
+        <body>
+          <main>
+            <div data-message-author-role="user">When should I add a composite index?</div>
+            <div data-message-author-role="assistant">Add one when queries filter on multiple columns in a fixed left-to-right order.</div>
+          </main>
+        </body>
+      </html>
+    `;
+    const res = parseGrokHtml(html);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.platform).toBe("grok");
+      expect(res.title).toBe("SQL Indexing Tips");
+      expect(res.messages).toEqual([
+        { role: "user", content: "When should I add a composite index?" },
+        {
+          role: "assistant",
+          content:
+            "Add one when queries filter on multiple columns in a fixed left-to-right order.",
+        },
+      ]);
+    }
   });
 });

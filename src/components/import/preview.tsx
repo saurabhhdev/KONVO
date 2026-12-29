@@ -12,6 +12,8 @@ interface ConversationPreviewProps {
 
 function getAssistantLabel(platform?: string): string {
   if (platform === "claude") return "Claude";
+  if (platform === "gemini") return "Gemini";
+  if (platform === "grok") return "Grok";
   if (platform === "manual") return "Assistant";
   return "ChatGPT";
 }

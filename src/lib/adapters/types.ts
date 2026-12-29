@@ -6,7 +6,7 @@ export interface NormalizedMessage {
   timestamp?: string;
 }
 
-export type SourcePlatform = "chatgpt" | "claude" | "manual";
+export type SourcePlatform = "chatgpt" | "claude" | "gemini" | "grok" | "manual";
 
 export interface AdapterSuccess {
   ok: true;

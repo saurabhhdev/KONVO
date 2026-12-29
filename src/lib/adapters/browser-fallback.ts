@@ -54,10 +54,17 @@ export async function renderSharePageHtml(
       return { ok: false, blocked: true };
     }
 
-    const selector =
-      platform === "chatgpt"
-        ? "[data-message-author-role], article[data-testid^='conversation-turn'], main [id]"
-        : "[data-testid='user-message'], [data-testid='assistant-message'], .font-user-message, .font-claude-message";
+    const selectorMap: Record<SupportedPlatform, string> = {
+      chatgpt:
+        "[data-message-author-role], article[data-testid^='conversation-turn'], main [id]",
+      claude:
+        "[data-testid='user-message'], [data-testid='assistant-message'], .font-user-message, .font-claude-message",
+      gemini:
+        "user-query, model-response, .user-query-container, .model-response-text, [data-test-id='user-query'], [data-test-id='model-response']",
+      grok:
+        "[data-testid='message'], [data-message-author-role], .message-bubble, main article",
+    };
+    const selector = selectorMap[platform];
 
     try {
       await page.waitForSelector(selector, { timeout: 14000 });

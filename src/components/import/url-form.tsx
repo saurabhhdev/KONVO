@@ -139,7 +139,7 @@ export function UrlForm({
                   setUrl(pasted);
                 }
               }}
-              placeholder="Paste your ChatGPT or Claude public share link..."
+              placeholder="Paste your ChatGPT, Claude, Gemini, or Grok share link..."
               disabled={isLoading}
               className="w-full bg-transparent text-xs text-black placeholder:text-gray-400 focus:outline-none sm:text-sm"
             />
@@ -167,7 +167,9 @@ export function UrlForm({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-600 sm:text-xs">
         <p>
           Supports: <span className="font-semibold text-black">ChatGPT</span> •{" "}
-          <span className="font-semibold text-black">Claude</span> • Public Share
+          <span className="font-semibold text-black">Claude</span> •{" "}
+          <span className="font-semibold text-black">Gemini</span> •{" "}
+          <span className="font-semibold text-black">Grok</span> • Public Share
           Links
         </p>
         <button

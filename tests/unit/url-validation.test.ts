@@ -26,6 +26,38 @@ describe("validatePublicShareUrl", () => {
     }
   });
 
+  it("accepts valid Gemini share URLs (gemini.google.com and g.co)", () => {
+    const googleUrl = validatePublicShareUrl("https://gemini.google.com/share/a1b2c3d4e5f6");
+    expect(googleUrl.ok).toBe(true);
+    if (googleUrl.ok) {
+      expect(googleUrl.platform).toBe("gemini");
+      expect(googleUrl.url).toBe("https://gemini.google.com/share/a1b2c3d4e5f6");
+    }
+
+    const shortUrl = validatePublicShareUrl("g.co/gemini/share/xyz987");
+    expect(shortUrl.ok).toBe(true);
+    if (shortUrl.ok) {
+      expect(shortUrl.platform).toBe("gemini");
+      expect(shortUrl.url).toBe("https://g.co/gemini/share/xyz987");
+    }
+  });
+
+  it("accepts valid Grok share URLs (grok.com and x.com)", () => {
+    const grokUrl = validatePublicShareUrl("https://grok.com/share/bG9nLXNoYXJl");
+    expect(grokUrl.ok).toBe(true);
+    if (grokUrl.ok) {
+      expect(grokUrl.platform).toBe("grok");
+      expect(grokUrl.url).toBe("https://grok.com/share/bG9nLXNoYXJl");
+    }
+
+    const xGrokUrl = validatePublicShareUrl("https://x.com/i/grok/share/abc123def");
+    expect(xGrokUrl.ok).toBe(true);
+    if (xGrokUrl.ok) {
+      expect(xGrokUrl.platform).toBe("grok");
+      expect(xGrokUrl.url).toBe("https://x.com/i/grok/share/abc123def");
+    }
+  });
+
   it("rejects non-HTTPS URLs", () => {
     const res = validatePublicShareUrl("http://chatgpt.com/share/abc-123");
     expect(res.ok).toBe(false);

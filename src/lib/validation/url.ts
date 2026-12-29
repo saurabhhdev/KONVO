@@ -1,6 +1,6 @@
 import { APP_CONFIG } from "@/lib/config";
 
-export type SupportedPlatform = "chatgpt" | "claude";
+export type SupportedPlatform = "chatgpt" | "claude" | "gemini" | "grok";
 
 export type UrlValidationResult =
   | {
@@ -20,7 +20,12 @@ const CHATGPT_HOSTS = new Set([
   "chat.openai.com",
 ]);
 const CLAUDE_HOSTS = new Set(["claude.ai", "www.claude.ai"]);
+const GEMINI_HOSTS = new Set(["gemini.google.com", "g.co"]);
+const GROK_HOSTS = new Set(["grok.com", "www.grok.com", "x.com", "www.x.com"]);
+
 const SHARE_PATH_REGEX = /^\/share\/(?:e\/)?[a-zA-Z0-9_-]+(?:\/)?$/;
+const GEMINI_GCO_PATH_REGEX = /^\/gemini\/share\/[a-zA-Z0-9_-]+(?:\/)?$/;
+const X_GROK_PATH_REGEX = /^\/i\/grok\/share\/[a-zA-Z0-9_-]+(?:\/)?$/;
 
 export function isPrivateOrLocalHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
@@ -122,10 +127,11 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     };
   }
 
-  const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+  const rawHost = parsed.hostname.toLowerCase();
+  const host = rawHost.replace(/^www\./, "");
   const pathname = parsed.pathname;
 
-  if (CHATGPT_HOSTS.has(parsed.hostname.toLowerCase())) {
+  if (CHATGPT_HOSTS.has(rawHost)) {
     if (!SHARE_PATH_REGEX.test(pathname)) {
       return {
         ok: false,
@@ -142,7 +148,7 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     };
   }
 
-  if (CLAUDE_HOSTS.has(parsed.hostname.toLowerCase())) {
+  if (CLAUDE_HOSTS.has(rawHost)) {
     if (!SHARE_PATH_REGEX.test(pathname)) {
       return {
         ok: false,
@@ -159,10 +165,52 @@ export function validatePublicShareUrl(rawUrl: string): UrlValidationResult {
     };
   }
 
+  if (GEMINI_HOSTS.has(rawHost)) {
+    const validGemini =
+      rawHost === "g.co"
+        ? GEMINI_GCO_PATH_REGEX.test(pathname)
+        : SHARE_PATH_REGEX.test(pathname);
+    if (!validGemini) {
+      return {
+        ok: false,
+        code: "UNSUPPORTED_URL",
+        error:
+          "Only public Gemini share links (https://gemini.google.com/share/... or https://g.co/gemini/share/...) are supported.",
+      };
+    }
+    const cleanPath = pathname.replace(/\/+$/, "");
+    return {
+      ok: true,
+      url: `https://${rawHost}${cleanPath}`,
+      platform: "gemini",
+    };
+  }
+
+  if (GROK_HOSTS.has(rawHost)) {
+    const validGrok =
+      host === "x.com"
+        ? X_GROK_PATH_REGEX.test(pathname)
+        : SHARE_PATH_REGEX.test(pathname);
+    if (!validGrok) {
+      return {
+        ok: false,
+        code: "UNSUPPORTED_URL",
+        error:
+          "Only public Grok share links (https://grok.com/share/... or https://x.com/i/grok/share/...) are supported.",
+      };
+    }
+    const cleanPath = pathname.replace(/\/+$/, "");
+    return {
+      ok: true,
+      url: `https://${host}${cleanPath}`,
+      platform: "grok",
+    };
+  }
+
   return {
     ok: false,
     code: "UNSUPPORTED_URL",
     error:
-      "Unsupported link. v1 only supports public ChatGPT (chatgpt.com/share/...) and Claude (claude.ai/share/...) links.",
+      "Unsupported link. Supported public share links: ChatGPT, Claude, Gemini, and Grok.",
   };
 }
