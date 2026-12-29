@@ -252,52 +252,63 @@ async function callGeminiWithModel(
   );
 }
 
+function cleanGeminiModel(value: string | undefined): string {
+  const cleaned = cleanEnv(value).replace(/^models\//i, "").trim();
+  if (!cleaned || !/^[a-z0-9._-]+$/i.test(cleaned)) {
+    return "gemini-2.5-flash";
+  }
+  return cleaned;
+}
+
+async function parseGeminiError(res: Response): Promise<string> {
+  const errText = await res.text().catch(() => "");
+  try {
+    const parsed = JSON.parse(errText) as { error?: { message?: string } };
+    return parsed.error?.message?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 async function callGemini(prompt: string): Promise<string> {
   const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
   if (!apiKey) throw new Error("GEMINI_API_KEY is not configured on the server.");
-  const configuredModel = cleanEnv(process.env.GEMINI_MODEL) || "gemini-2.5-flash";
 
-  let res = await callGeminiWithModel(apiKey, configuredModel, prompt);
+  const configuredModel = cleanGeminiModel(process.env.GEMINI_MODEL);
+  const candidates = Array.from(
+    new Set([configuredModel, "gemini-2.5-flash", "gemini-2.0-flash"])
+  );
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    let detail = "";
-    try {
-      const parsed = JSON.parse(errText) as { error?: { message?: string } };
-      detail = parsed.error?.message?.trim() || "";
-    } catch {
-      // Ignore non-JSON error body
+  let lastStatus = 500;
+  let lastDetail = "";
+
+  for (const model of candidates) {
+    const res = await callGeminiWithModel(apiKey, model, prompt);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Gemini returned an empty response.");
+      return text;
     }
+
+    lastStatus = res.status;
+    lastDetail = await parseGeminiError(res);
 
     const isModelError =
       res.status === 404 ||
-      /model|not found|not supported/i.test(detail);
-
-    if (isModelError && configuredModel !== "gemini-2.5-flash") {
-      res = await callGeminiWithModel(apiKey, "gemini-2.5-flash", prompt);
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error("Gemini returned an empty response.");
-        return text;
-      }
+      /model|not found|not supported|unexpected model/i.test(lastDetail);
+    if (!isModelError) {
+      break;
     }
-
-    throw new Error(
-      detail
-        ? `Gemini provider returned status ${res.status}: ${detail}`
-        : `Gemini provider returned status ${res.status}.`
-    );
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error("Gemini returned an empty response.");
-  return text;
+  throw new Error(
+    lastDetail
+      ? `Gemini provider returned status ${lastStatus}: ${lastDetail}`
+      : `Gemini provider returned status ${lastStatus}.`
+  );
 }
 
 export function getConfiguredProvider(): ProviderName {
