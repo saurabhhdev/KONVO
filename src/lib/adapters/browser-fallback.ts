@@ -5,16 +5,39 @@ export type RenderShareResult =
   | { ok: true; html: string }
   | { ok: false; blocked: boolean };
 
+async function launchHeadlessBrowser() {
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.LAMBDA_TASK_ROOT
+  );
+
+  if (!isServerless) {
+    try {
+      const { chromium } = await import("playwright");
+      return await chromium.launch({ headless: true });
+    } catch {
+      // Fall back to @sparticuz/chromium + playwright-core
+    }
+  }
+
+  const chromiumPkg = await import("@sparticuz/chromium");
+  const { chromium } = await import("playwright-core");
+  return await chromium.launch({
+    args: chromiumPkg.default.args,
+    executablePath: await chromiumPkg.default.executablePath(),
+    headless: true,
+  });
+}
+
 export async function renderSharePageHtml(
   url: string,
   platform: SupportedPlatform
 ): Promise<RenderShareResult> {
-  let browser: Awaited<ReturnType<typeof import("playwright")["chromium"]["launch"]>> | null =
-    null;
+  let browser: Awaited<ReturnType<typeof launchHeadlessBrowser>> | null = null;
 
   try {
-    const { chromium } = await import("playwright");
-    browser = await chromium.launch({ headless: true });
+    browser = await launchHeadlessBrowser();
 
     const context = await browser.newContext({
       userAgent:

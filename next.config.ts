@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   compress: true,
-  serverExternalPackages: ["playwright"],
+  serverExternalPackages: ["playwright", "playwright-core", "@sparticuz/chromium"],
+  outputFileTracingIncludes: {
+    "/api/import": ["./node_modules/@sparticuz/chromium/**/*"],
+  },
   images: {
     unoptimized: true,
   },
