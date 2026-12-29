@@ -255,7 +255,7 @@ async function callGeminiWithModel(
 function cleanGeminiModel(value: string | undefined): string {
   const cleaned = cleanEnv(value).replace(/^models\//i, "").trim();
   if (!cleaned || !/^[a-z0-9._-]+$/i.test(cleaned)) {
-    return "gemini-2.5-flash";
+    return "gemini-3.8-flash";
   }
   return cleaned;
 }
@@ -276,7 +276,7 @@ async function callGemini(prompt: string): Promise<string> {
 
   const configuredModel = cleanGeminiModel(process.env.GEMINI_MODEL);
   const candidates = Array.from(
-    new Set([configuredModel, "gemini-2.5-flash", "gemini-2.0-flash"])
+    new Set([configuredModel, "gemini-3.8-flash", "gemini-3.5-flash-lite"])
   );
 
   let lastStatus = 500;
