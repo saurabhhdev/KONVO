@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "KONVO — Your Conversations. Your Context. Any AI.",
   description:
-    "Import public AI conversations from ChatGPT or Claude and export clean, structured, continuation-ready context for any AI.",
+    "Import public AI conversations from ChatGPT, Claude, Gemini, or Grok and export clean, structured, continuation-ready context for any AI.",
 };
 
 export default function RootLayout({

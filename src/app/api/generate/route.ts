@@ -3,6 +3,10 @@ import { GenerateRequestSchema } from "@/lib/context-schema";
 import { checkRateLimit } from "@/lib/validation/rate-limit";
 import { generateStructuredContext } from "@/lib/model/provider";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim();
