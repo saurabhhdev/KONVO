@@ -19,21 +19,21 @@ export function Hero() {
 
   return (
     <section className="sticky top-0 z-0 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#f6f6f4]">
-      {/* Soft top-left & bottom-right radial glows */}
+      {/* Soft top-left & bottom-right radial glows (pure gradient on mobile for 60fps scroll, blur on desktop) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-[460px] w-[460px] rounded-full opacity-65 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-[340px] w-[340px] rounded-full opacity-60 sm:h-[460px] sm:w-[460px] md:opacity-65 md:blur-2xl"
         style={{
           background:
-            "radial-gradient(circle, #6b93f8 0%, #a5bffb 45%, transparent 75%)",
+            "radial-gradient(circle, #6b93f8 0%, #a5bffb 45%, transparent 72%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -right-16 h-[500px] w-[500px] rounded-full opacity-65 blur-3xl"
+        className="pointer-events-none absolute -bottom-16 -right-16 h-[360px] w-[360px] rounded-full opacity-60 sm:h-[500px] sm:w-[500px] md:opacity-65 md:blur-2xl"
         style={{
           background:
-            "radial-gradient(circle, #6b93f8 0%, #c7d8fd 55%, transparent 75%)",
+            "radial-gradient(circle, #6b93f8 0%, #c7d8fd 55%, transparent 72%)",
         }}
       />
 
@@ -112,16 +112,16 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex h-full w-full max-w-6xl flex-col items-center justify-center gap-10 px-4 pb-10 pt-24 sm:gap-14 sm:pt-28">
+      <div className="relative z-10 flex h-full w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 pb-8 pt-20 sm:gap-14 sm:pb-10 sm:pt-28">
         {/* Headline + Action block */}
         <div className="flex flex-col items-center text-center">
-          <h1 className="max-w-4xl text-4xl font-bold uppercase leading-[0.98] tracking-tight text-[#0b1120] sm:text-6xl md:text-7xl">
+          <h1 className="max-w-4xl text-[2.1rem] font-bold uppercase leading-[1.03] tracking-tight text-[#0b1120] sm:text-6xl sm:leading-[0.98] md:text-7xl">
             YOUR CONVERSATIONS.
             <br />
             YOUR CONTEXT.{" "}
             <span className="text-[#0b46c4]">ANY AI.</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base font-normal text-[#4b5563] sm:mt-5 sm:text-lg md:text-xl">
+          <p className="mt-3.5 max-w-xl text-sm font-normal text-[#4b5563] sm:mt-5 sm:text-lg md:text-xl">
             Import your conversations and continue them with any AI, effortlessly.
           </p>
         </div>
@@ -147,19 +147,23 @@ export function Hero() {
                 <div
                   key={half}
                   aria-hidden={half === 1 ? "true" : undefined}
-                  className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14"
+                  className="flex shrink-0 items-center gap-8 pr-8 sm:gap-14 sm:pr-14"
                 >
                   {trackItems.map((agent, idx) => (
                     <div
                       key={`${half}-${idx}-${agent.name}`}
-                      className="flex items-center gap-3 text-[#0b1120]/85 transition-colors hover:text-[#0b46c4]"
+                      className="flex items-center gap-2.5 text-[#0b1120]/85 transition-colors hover:text-[#0b46c4] sm:gap-3"
                     >
                       <img
                         src={agent.img}
                         alt=""
-                        className="h-8 w-8 rounded-lg object-cover shadow-sm ring-1 ring-black/10 sm:h-9 sm:w-9"
+                        width={36}
+                        height={36}
+                        loading="eager"
+                        decoding="async"
+                        className="h-7 w-7 rounded-lg object-cover shadow-sm ring-1 ring-black/10 sm:h-9 sm:w-9"
                       />
-                      <span className="text-lg font-semibold tracking-tight sm:text-xl">
+                      <span className="text-base font-semibold tracking-tight sm:text-xl">
                         {agent.name}
                       </span>
                     </div>

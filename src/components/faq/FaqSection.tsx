@@ -32,7 +32,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative z-10 border-t border-[#062875]/15 bg-[#f6f6f4] px-4 pb-24 pt-20 text-[#0b1120] sm:px-6 sm:pt-24 lg:px-8"
+      className="cv-auto relative z-10 border-t border-[#062875]/15 bg-[#f6f6f4] px-4 pb-16 pt-14 text-[#0b1120] sm:px-6 sm:pb-24 sm:pt-24 lg:px-8"
     >
       <div className="mx-auto max-w-4xl">
         <div className="text-center">

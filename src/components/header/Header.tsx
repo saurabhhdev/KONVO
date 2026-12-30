@@ -11,12 +11,14 @@ export function Header() {
         <Link
           href="/"
           aria-label="KONVO home"
-          className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1 transition-colors hover:bg-[#eef2f9] md:h-14 md:w-14"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 transition-colors hover:bg-[#eef2f9] md:h-14 md:w-14"
         >
           <img
             src="/brand/logo.svg"
             alt="KONVO logo"
-            className="h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12"
+            width={48}
+            height={48}
+            className="h-9 w-9 sm:h-11 sm:w-11 md:h-12 md:w-12"
           />
         </Link>
 
@@ -52,7 +54,7 @@ export function Header() {
 
         <Link
           href="/import"
-          className="flex h-12 items-center justify-center rounded-xl bg-[#070b14] px-4 text-sm font-light text-white transition-colors hover:bg-[#1e293b] sm:px-5 sm:text-xl md:h-14 md:px-6"
+          className="flex h-11 items-center justify-center rounded-xl bg-[#070b14] px-3.5 text-sm font-medium text-white transition-colors hover:bg-[#1e293b] sm:px-5 sm:text-lg sm:font-light md:h-14 md:px-6 md:text-xl"
         >
           Import Context
         </Link>

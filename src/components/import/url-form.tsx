@@ -141,7 +141,7 @@ export function UrlForm({
               }}
               placeholder="Paste your ChatGPT, Claude, Gemini, or Grok share link..."
               disabled={isLoading}
-              className="w-full bg-transparent text-xs text-black placeholder:text-gray-400 focus:outline-none sm:text-sm"
+              className="w-full bg-transparent text-base text-black placeholder:text-gray-400 focus:outline-none sm:text-sm"
             />
           </div>
         </div>
@@ -217,7 +217,7 @@ export function UrlForm({
           }}
           placeholder={"You said:\nWe need to migrate our API to Next.js...\nChatGPT said:\nLet's keep Zod validation and avoid a database for v1..."}
           disabled={isLoading}
-          className="no-scrollbar w-full resize-none rounded-xl border border-[#0939a3]/30 bg-[#f8f9fc] p-2.5 text-xs text-black placeholder:text-gray-400 focus:border-[#0b46c4] focus:outline-none sm:text-sm"
+          className="no-scrollbar w-full resize-none rounded-xl border border-[#0939a3]/30 bg-[#f8f9fc] p-2.5 text-base text-black placeholder:text-gray-400 focus:border-[#0b46c4] focus:outline-none sm:text-sm"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] text-gray-500">

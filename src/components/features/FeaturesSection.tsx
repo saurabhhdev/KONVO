@@ -47,7 +47,7 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="relative z-10 border-t border-[#062875]/20 bg-[#f6f6f4] px-4 pb-28 pt-20 text-[#0b1120] sm:px-6 sm:pt-24 lg:px-8"
+      className="cv-auto relative z-10 border-t border-[#062875]/20 bg-[#f6f6f4] px-4 pb-16 pt-14 text-[#0b1120] sm:px-6 sm:pb-28 sm:pt-24 lg:px-8"
     >
       <div className="mx-auto max-w-6xl">
         <div className="text-center">

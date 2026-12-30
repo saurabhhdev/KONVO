@@ -140,24 +140,28 @@ export default function ImportPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#f6f6f4] text-[#0b1120]">
-      {/* Ambient background glows */}
+    <div className="relative min-h-[100dvh] bg-[#f6f6f4] text-[#0b1120]">
+      {/* Ambient background glows (radial gradient only on mobile, blur on md+ for 60fps scroll) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 rounded-full bg-[#6b93f8]/35 blur-3xl"
+        className="pointer-events-none fixed -left-24 -top-24 h-72 w-72 rounded-full bg-[#6b93f8]/30 sm:h-96 sm:w-96 sm:bg-[#6b93f8]/35 md:blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(107,147,248,0.35) 0%, transparent 70%)",
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#0b46c4]/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed left-1/3 top-1/4 h-72 w-72 rounded-full bg-white/55 blur-3xl"
+        className="pointer-events-none fixed -bottom-24 -right-24 h-72 w-72 rounded-full sm:h-96 sm:w-96 md:blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(11,70,196,0.25) 0%, transparent 70%)",
+        }}
       />
 
       <Header />
 
-      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-20px)] max-w-[1360px] items-center justify-center px-3 pb-8 pt-24 sm:px-6 md:px-8">
+      <main className="relative z-10 mx-auto flex min-h-[100dvh] max-w-[1360px] items-center justify-center px-3 pb-8 pt-20 sm:px-6 sm:pt-24 md:px-8">
         <div className="grid w-full grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left Card */}
           <section className="rounded-3xl border border-[#062875]/60 bg-[#0b46c4]/95 p-1 shadow-xl lg:col-span-7 lg:min-h-[700px]">
@@ -208,7 +212,7 @@ export default function ImportPage() {
           aria-label="Conversation Preview"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm lg:hidden"
         >
-          <div className="h-[82vh] w-full max-w-lg rounded-3xl border border-[#062875]/60 bg-[#0b46c4]/95 p-1 shadow-2xl">
+          <div className="h-[85dvh] w-full max-w-lg overscroll-contain rounded-3xl border border-[#062875]/60 bg-[#0b46c4]/95 p-1 shadow-2xl">
             <ConversationPreview
               messages={displayedMessages}
               isSample={isSample}

@@ -5,7 +5,7 @@ import { APP_CONFIG } from "@/lib/config";
 
 export function Footer() {
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-[#062875]/15 bg-[#f6f6f4] px-4 pb-8 pt-16 sm:px-6 lg:px-8">
+    <footer className="cv-auto relative z-10 overflow-hidden border-t border-[#062875]/15 bg-[#f6f6f4] px-4 pb-8 pt-12 sm:px-6 sm:pt-16 lg:px-8">
       <div className="mx-auto max-w-6xl">
         {/* Centered Brand & Social Icons */}
         <div className="flex flex-col items-center text-center">
